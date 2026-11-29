@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- saved from url=(0168)file:///C:/Users/Udvash/AppData/Local/Temp/%E0%A6%B6%E0%A6%AC%E0%A7%8D%E0%A6%A6%E0%A7%87%E0%A6%B0%20%E0%A6%B8%E0%A6%9E%E0%A7%8D%E0%A6%9A%E0%A6%BE%E0%A6%B2%E0%A6%A8.html -->
+<html lang="bn"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>শব্দের সঞ্চালন</title>
+<link rel="stylesheet" href="./শব্দের সঞ্চালন_files/css2">
+<style>
+:root{--bg:#0b1020;--fg:#eef2ff;--mut:#9aa6c8;--dot:#7ee7ff;--acc:#ffc233;--com:#ff7a8a;--rar:#7dffb0;--fork:#f5ecc4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hind Siliguri",system-ui,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.7rem;margin:4px 0 6px;color:var(--acc)}
+p{line-height:1.7;margin:6px 0}
+canvas{width:100%;height:auto;display:block;background:#070b18;border-radius:12px}
+.box{background:#121a33;border-radius:12px;padding:12px 14px;margin:10px 0;min-height:84px;font-size:1.05rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;background:var(--acc);color:#1a1300;border:0;border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:600}
+button.s{background:#223056;color:var(--fg)}
+button:focus-visible{outline:3px solid #fff}
+.lg span{display:inline-block;margin-right:14px;font-size:.95rem}
+.c{color:var(--com)}.r{color:var(--rar)}
+</style></head><body><div class="w">
+<h1>শব্দের সঞ্চালন</h1>
+<p>স্টেপ ধরে ধরে দেখো, শব্দ কীভাবে কম্পনশীল বস্তু থেকে কানে পৌঁছায়।</p>
+<canvas id="cv" width="820" height="360" aria-label="স্বরশলাকা থেকে শব্দ তরঙ্গের অ্যানিমেশন"></canvas>
+<div class="lg"><span class="c">● লাল অংশ = সংকোচন (কণা ঘন)</span><span class="r">● সবুজ অংশ = প্রসারণ (কণা ফাঁকা)</span></div>
+<div class="box" id="txt">ধাপ ১: স্বরশলাকায় আঘাত করলে সেটি কাঁপতে শুরু করে। কম্পনশীল বস্তুই শব্দের উৎস।</div>
+<div class="row">
+<button id="prev" class="s">← আগের ধাপ</button>
+<button id="play">⏸ থামাও</button>
+<button id="next">পরের ধাপ →</button>
+</div>
+</div>
+<script>
+const steps=[
+"ধাপ ১: স্বরশলাকায় আঘাত করলে সেটি কাঁপতে শুরু করে। কম্পনশীল বস্তুই শব্দের উৎস।",
+"ধাপ ২: শলাকার বাহু ডানে গেলে পাশের বায়ুর কণাগুলোকে ঠেলে দেয়। কণা ঘন হয়, একে বলে সংকোচন।",
+"ধাপ ৩: বাহু বামে ফিরে এলে সেখানে কণা পাতলা হয়, একে বলে প্রসারণ।",
+"ধাপ ৪: সংকোচন ও প্রসারণ পরপর তৈরি হয়ে মাধ্যমের মধ্য দিয়ে সামনে এগোয়। এটাই শব্দ তরঙ্গ।",
+"ধাপ ৫: লক্ষ করো, কণাগুলো শুধু নিজের জায়গায় সামনে-পেছনে কাঁপে। এগিয়ে যায় কেবল কম্পনের অবস্থা।",
+"ধাপ ৬: এই তরঙ্গ শ্রোতার কানে পৌঁছালে কানের পর্দা কাঁপে এবং আমরা শব্দ শুনি।"];
+let st=0,play=true,t=0;
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),txt=document.getElementById('txt');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)play=false;
+function setStep(n){st=(n+steps.length)%steps.length;txt.textContent=steps[st]}
+function draw(){
+const W=820,H=360,fx=110,rows=9,cols=34,x0=170,x1=720,dx=(x1-x0)/cols,dy=30,y0=H/2-dy*(rows-1)/2;
+g.clearRect(0,0,W,H);
+const k=2*Math.PI/150,om=2.6,amp=st>=1?9:0;
+const ph=st===1?Math.PI/2:st===2?-Math.PI/2:0;
+const tt=(st===1||st===2)?0:t;
+// fork
+const arm=amp?Math.sin(om*tt+ph)*7:0;
+g.strokeStyle='#f5ecc4';g.lineWidth=9;g.lineCap='round';
+g.beginPath();g.moveTo(fx-14+arm*-1,H/2-70);g.lineTo(fx-14,H/2+8);g.lineTo(fx+14,H/2+8);g.lineTo(fx+14+arm*-1,H/2-70);g.stroke();
+g.beginPath();g.moveTo(fx,H/2+8);g.lineTo(fx,H/2+80);g.stroke();
+const spread=st===0?Math.sin(t*14)*4:0;
+// particles
+const lim=st>=3?x1+50:st>=1?x0+ (st===1?90:200):x0-1;
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+const bx=x0+c*dx,by=y0+r*dy;
+const d=bx-x0;
+let disp=0;
+if(st>=1){
+ if(st===1){disp=d<90?Math.sin(-k*d+ph+Math.PI/2)*amp*Math.max(0,1-d/90):0}
+ else if(st===2){disp=d<200?Math.sin(om*0-k*d+ph)*amp*Math.max(0,1-d/200):0}
+ else disp=Math.sin(om*t-k*d)*amp;
+}
+if(st>=4&&st<5)disp=disp;
+const x=bx+disp;
+const comp=-Math.cos(om*t-k*d);
+let col='#7ee7ff';
+if(st>=3){const s=Math.cos(om*t-k*d);col=s>0.35?'#ff7a8a':s<-0.35?'#7dffb0':'#7ee7ff'}
+if(st===1)col=d<90?'#ff7a8a':col;
+if(st===2)col=d<90?'#7dffb0':col;
+let hl=false;
+if(st===4&&r===4&&c%6===0)hl=true;
+g.fillStyle=hl?'#ffc233':col;g.beginPath();g.arc(x,by,hl?6:3.2,0,7);g.fill();
+if(hl){g.strokeStyle='#ffc233';g.lineWidth=1;g.beginPath();g.moveTo(bx-9,by);g.lineTo(bx+9,by);g.stroke()}
+}
+// ear
+if(st>=5){
+const e=Math.sin(om*t-k*(750-x0))*4;
+g.fillStyle='#f1c9a5';g.beginPath();g.ellipse(775+e,H/2,16,30,0,0,7);g.fill();
+g.fillStyle='#ffc233';g.font='600 16px "Hind Siliguri",sans-serif';g.fillText('কান',757,H/2+58);
+}
+if(st===4){g.fillStyle='#ffc233';g.font='600 15px "Hind Siliguri",sans-serif';g.fillText('হলুদ কণা শুধু জায়গায় কাঁপছে',x0,H-14)}
+}
+let last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(play)t+=dt*2;draw();requestAnimationFrame(loop)}
+document.getElementById('next').onclick=()=>setStep(st+1);
+document.getElementById('prev').onclick=()=>setStep(st-1);
+const pb=document.getElementById('play');
+pb.onclick=()=>{play=!play;pb.textContent=play?'⏸ থামাও':'▶ চালাও'};
+if(reduce)pb.textContent='▶ চালাও';
+setStep(0);requestAnimationFrame(loop);
+setInterval(()=>{if(play)setStep(st+1)},7000);
+</script>
+</body></html>
